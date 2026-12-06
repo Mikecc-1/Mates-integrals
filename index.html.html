@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrales Indefinidas Resueltas | IES Alfonso X el Sabio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ajustes suaves para el renderizado de fórmulas KaTeX y transiciones */
+        .katex-display {
+            margin: 0.4em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 4px;
+        }
+        .katex-display::-webkit-scrollbar {
+            height: 5px;
+        }
+        .katex-display::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .panel-transition {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Cabecera Principal -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold tracking-wide uppercase mb-3">
+                        <span>Matemáticas II • Cálculo Integral</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
+                        Integrales Indefinidas Resueltas
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
+                        Colección interactiva de 60 ejercicios del <strong>IES Alfonso X el Sabio</strong>. Practica cada integral por tu cuenta y comprueba el procedimiento paso a paso o la solución final cuando lo necesites.
+                    </p>
+                </div>
+                
+                <!-- Indicador de progreso de estudio -->
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 flex items-center gap-4 self-start md:self-center">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 font-bold text-lg" id="completed-count">
+                        0
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 uppercase tracking-wider font-semibold">Practicados</p>
+                        <p class="text-sm font-medium text-white"><span id="completed-text">0</span> de 60 ejercicios</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Controles, Filtros y Búsqueda (Sticky) -->
+    <section class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+            
+            <!-- Fila 1: Búsqueda y Acciones Globales -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Buscador -->
+                <div class="relative flex-1 max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Buscar por nº (ej. 14) o función (ej. sen, ln, arctg)..." 
+                        class="w-full pl-10 pr-10 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                    >
+                    <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Limpiar búsqueda">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Botones Globales -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-show-all-proc" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 active:scale-[0.99] transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <span>Mostrar todos los procedimientos</span>
+                    </button>
+
+                    <button id="btn-show-all-sol" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.99] transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Mostrar todos los resultados</span>
+                    </button>
+
+                    <button id="btn-hide-all" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 active:scale-[0.99] transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                        </svg>
+                        <span>Ocultar todo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fila 2: Filtros por Categoría -->
+            <div class="flex items-center justify-between gap-4 overflow-x-auto pb-1">
+                <div class="flex items-center gap-2" id="category-filters">
+                    <!-- Generado dinámicamente -->
+                </div>
+                <span id="results-counter" class="text-xs font-medium text-slate-500 whitespace-nowrap">
+                    Mostrando 60 de 60 ejercicios
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenedor Principal de Ejercicios -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Mensaje cuando no hay coincidencias -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="w-14 h-14 mx-auto bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-800">No se encontraron ejercicios</h3>
+            <p class="text-slate-500 text-sm mt-1">Prueba con otro número de ejercicio o cambia el filtro de categoría.</p>
+            <button id="reset-filters-btn" class="mt-4 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition">
+                Restablecer filtros
+            </button>
+        </div>
+
+        <!-- Grid de Tarjetas -->
+        <div id="exercises-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Tarjetas generadas dinámicamente por JS -->
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>Basado en el cuaderno de <strong>Integrales Indefinidas Resueltas</strong> — IES Alfonso X el Sabio.</p>
+            <p>Consejo de estudio: Resuelve la integral en papel antes de desplegar el procedimiento o el resultado.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Base de datos completa de los 60 ejercicios con sus enunciados, procedimientos y resultados exactos
+        const EXERCISES = [
+            {
+                id: 1,
+                category: "Polinómicas/Potenciales",
+                keywords: "potencia polinomio x^5",
+                statement: "\\int x^5 \\, dx",
+                procedure: "\\int x^5 \\, dx = \\frac{x^{5+1}}{5+1} + k = \\frac{x^6}{6} + k",
+                solution: "\\frac{1}{6}x^6 + k"
+            },
+            {
+                id: 2,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz cuadrada potencia suma",
+                statement: "\\int (x + \\sqrt{x}) \\, dx",
+                procedure: "\\int x \\, dx + \\int x^{1/2} \\, dx = \\frac{x^{1+1}}{1+1} + \\frac{x^{\\frac{1}{2}+1}}{\\frac{1}{2}+1} + k = \\frac{x^2}{2} + \\frac{x^{3/2}}{3/2} + k",
+                solution: "\\frac{x^2}{2} + \\frac{2\\sqrt{x^3}}{3} + k"
+            },
+            {
+                id: 3,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz exponente fraccionario negativo",
+                statement: "\\int \\left(\\frac{3}{\\sqrt{x}} - \\frac{x\\sqrt{x}}{4}\\right) dx",
+                procedure: "\\int \\left(3x^{-1/2} - \\frac{1}{4}x^{3/2}\\right) dx = 3\\frac{x^{1/2}}{1/2} - \\frac{1}{4}\\frac{x^{5/2}}{5/2} + k = 6x^{1/2} - \\frac{1}{10}x^{5/2} + k",
+                solution: "6\\sqrt{x} - \\frac{1}{10}\\sqrt{x^5} + k"
+            },
+            {
+                id: 4,
+                category: "Polinómicas/Potenciales",
+                keywords: "cociente raices potencia",
+                statement: "\\int \\frac{x^2}{\\sqrt{x}} \\, dx",
+                procedure: "\\int \\frac{x^2}{x^{1/2}} \\, dx = \\int x^{3/2} \\, dx = \\frac{x^{5/2}}{5/2} + k = \\frac{2}{5}x^{5/2} + k",
+                solution: "\\frac{2}{5}x^2\\sqrt{x} + k"
+            },
+            {
+                id: 5,
+                category: "Polinómicas/Potenciales",
+                keywords: "exponente negativo fraccion",
+                statement: "\\int \\left(\\frac{2}{x^2} + \\frac{1}{4x^3} + 2\\right) dx",
+                procedure: "\\int (2x^{-2} + \\frac{1}{4}x^{-3} + 2) \\, dx = 2\\frac{x^{-1}}{-1} + \\frac{1}{4}\\frac{x^{-2}}{-2} + 2x + k",
+                solution: "-\\frac{2}{x} - \\frac{1}{8x^2} + 2x + k"
+            },
+            {
+                id: 6,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz cuarta exponente fraccionario",
+                statement: "\\int \\frac{dx}{\\sqrt[4]{x}}",
+                procedure: "\\int x^{-1/4} \\, dx = \\frac{x^{3/4}}{3/4} + k = \\frac{4}{3}x^{3/4} + k",
+                solution: "\\frac{4}{3}\\sqrt[4]{x^3} + k"
+            },
+            {
+                id: 7,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz cubica cuarta potencia",
+                statement: "\\int \\left(\\frac{1}{x^{2/3}} + \\frac{2}{\\sqrt[4]{x}} + x^2\\right) dx",
+                procedure: "\\int (x^{-2/3} + 2x^{-1/4} + x^2) \\, dx = \\frac{x^{1/3}}{1/3} + 2\\frac{x^{3/4}}{3/4} + \\frac{x^3}{3} + k",
+                solution: "3\\sqrt[3]{x} + \\frac{8}{3}\\sqrt[4]{x^3} + \\frac{x^3}{3} + k"
+            },
+            {
+                id: 8,
+                category: "Logarítmicas",
+                keywords: "ln logaritmo neperiano potencia",
+                statement: "\\int \\frac{\\ln x}{x} \\, dx",
+                procedure: "\\int \\ln(x) \\cdot \\frac{1}{x} \\, dx = \\frac{(\\ln x)^2}{2} + k \\quad \\left(\\text{forma } \\int f \\cdot f' \\, dx = \\frac{f^2}{2}\\right)",
+                solution: "\\frac{1}{2}\\ln^2 x + k"
+            },
+            {
+                id: 9,
+                category: "Trigonométricas",
+                keywords: "tg tangente secante sec^2",
+                statement: "\\int \\operatorname{tg} x \\cdot \\sec^2 x \\, dx",
+                procedure: "\\text{Como } (\\operatorname{tg} x)' = \\sec^2 x \\implies \\int \\operatorname{tg} x \\cdot \\sec^2 x \\, dx = \\frac{\\operatorname{tg}^2 x}{2} + k",
+                solution: "\\frac{1}{2}\\operatorname{tg}^2 x + k"
+            },
+            {
+                id: 10,
+                category: "Trigonométricas",
+                keywords: "sen seno cos coseno potencia",
+                statement: "\\int \\operatorname{sen}^2 x \\cdot \\cos x \\, dx",
+                procedure: "\\text{Como } (\\operatorname{sen} x)' = \\cos x \\implies \\int (\\operatorname{sen} x)^2 \\cos x \\, dx = \\frac{\\operatorname{sen}^3 x}{3} + k",
+                solution: "\\frac{\\operatorname{sen}^3 x}{3} + k"
+            },
+            {
+                id: 11,
+                category: "Trigonométricas",
+                keywords: "cos coseno sen seno potencia",
+                statement: "\\int \\cos^3 x \\cdot \\operatorname{sen} x \\, dx",
+                procedure: "-\\int \\cos^3 x \\cdot (-\\operatorname{sen} x) \\, dx = -\\frac{\\cos^4 x}{4} + k",
+                solution: "-\\frac{\\cos^4 x}{4} + k"
+            },
+            {
+                id: 12,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz compuesta potencia funcion",
+                statement: "\\int x \\sqrt{x^2 + 1} \\, dx",
+                procedure: "\\frac{1}{2}\\int 2x(x^2 + 1)^{1/2} \\, dx = \\frac{1}{2}\\frac{(x^2 + 1)^{3/2}}{3/2} + k = \\frac{1}{3}(x^2 + 1)^{3/2} + k",
+                solution: "\\frac{1}{3}\\sqrt{(x^2 + 1)^3} + k"
+            },
+            {
+                id: 13,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz denominador compuesta",
+                statement: "\\int \\frac{x \\, dx}{\\sqrt{2x^2 + 3}}",
+                procedure: "\\frac{1}{4}\\int 4x(2x^2 + 3)^{-1/2} \\, dx = \\frac{1}{4}\\frac{(2x^2 + 3)^{1/2}}{1/2} + k = \\frac{1}{2}(2x^2 + 3)^{1/2} + k",
+                solution: "\\frac{1}{2}\\sqrt{2x^2 + 3} + k"
+            },
+            {
+                id: 14,
+                category: "Polinómicas/Potenciales",
+                keywords: "raiz cubica denominador compuesta",
+                statement: "\\int \\frac{x^2 \\, dx}{\\sqrt[3]{x^3 + 1}}",
+                procedure: "\\frac{1}{3}\\int 3x^2(x^3 + 1)^{-1/3} \\, dx = \\frac{1}{3}\\frac{(x^3 + 1)^{2/3}}{2/3} + k = \\frac{1}{2}(x^3 + 1)^{2/3} + k",
+                solution: "\\frac{1}{2}\\sqrt[3]{(x^3 + 1)^2} + k"
+            },
+            {
+                id: 15,
+                category: "Trigonométricas",
+                keywords: "cos seno denominador potencia",
+                statement: "\\int \\frac{\\cos x}{\\operatorname{sen}^2 x} \\, dx",
+                procedure: "\\int (\\operatorname{sen} x)^{-2} \\cos x \\, dx = \\frac{(\\operatorname{sen} x)^{-1}}{-1} + k = -\\frac{1}{\\operatorname{sen} x} + k",
+                solution: "-\\frac{1}{\\operatorname{sen} x} + k"
+            },
+            {
+                id: 16,
+                category: "Polinómicas/Potenciales",
+                keywords: "potencia binomio compuesta",
+                statement: "\\int x (x^2 + 1)^4 \\, dx",
+                procedure: "\\frac{1}{2}\\int 2x(x^2 + 1)^4 \\, dx = \\frac{1}{2}\\frac{(x^2 + 1)^5}{5} + k",
+                solution: "\\frac{(x^2 + 1)^5}{10} + k"
+            },
+            {
+                id: 17,
+                category: "Trigonométricas",
+                keywords: "sen coseno denominador potencia",
+                statement: "\\int \\frac{\\operatorname{sen} x}{\\cos^3 x} \\, dx",
+                procedure: "-\\int (\\cos x)^{-3}(-\\operatorname{sen} x) \\, dx = -\\frac{(\\cos x)^{-2}}{-2} + k = \\frac{1}{2\\cos^2 x} + k",
+                solution: "\\frac{1}{2\\cos^2 x} + k"
+            },
+            {
+                id: 18,
+                category: "Trigonométricas",
+                keywords: "tg tangente coseno cuadrado",
+                statement: "\\int \\frac{\\operatorname{tg} x}{\\cos^2 x} \\, dx",
+                procedure: "\\int \\operatorname{tg} x \\cdot \\frac{1}{\\cos^2 x} \\, dx = \\frac{\\operatorname{tg}^2 x}{2} + k",
+                solution: "\\frac{\\operatorname{tg}^2 x}{2} + k"
+            },
+            {
+                id: 19,
+                category: "Trigonométricas",
+                keywords: "cotg cotangente seno cuadrado",
+                statement: "\\int \\frac{\\operatorname{cotg} x}{\\operatorname{sen}^2 x} \\, dx",
+                procedure: "-\\int \\operatorname{cotg} x \\cdot \\left(-\\frac{1}{\\operatorname{sen}^2 x}\\right) dx = -\\frac{\\operatorname{cotg}^2 x}{2} + k",
+                solution: "-\\frac{\\operatorname{cotg}^2 x}{2} + k"
+            },
+            {
+                id: 20,
+                category: "Trigonométricas",
+                keywords: "tg tangente potencia denominador",
+                statement: "\\int \\frac{1}{\\cos^2 x \\cdot (\\operatorname{tg} x - 1)^2} \\, dx",
+                procedure: "\\int (\\operatorname{tg} x - 1)^{-2} \\frac{1}{\\cos^2 x} \\, dx = \\frac{(\\operatorname{tg} x - 1)^{-1}}{-1} + k",
+                solution: "-\\frac{1}{\\operatorname{tg} x - 1} + k"
+            },
+            {
+                id: 21,
+                category: "Logarítmicas",
+                keywords: "ln logaritmo compuesta potencia",
+                statement: "\\int \\frac{\\ln(x + 1)}{x + 1} \\, dx",
+                procedure: "\\int \\ln(x + 1) \\cdot \\frac{1}{x + 1} \\, dx = \\frac{[\\ln(x + 1)]^2}{2} + k",
+                solution: "\\frac{\\ln^2(x + 1)}{2} + k"
+            },
+            {
+                id: 22,
+                category: "Trigonométricas",
+                keywords: "cos seno raiz",
+                statement: "\\int \\frac{\\cos x}{\\sqrt{\\operatorname{sen} x + 1}} \\, dx",
+                procedure: "\\int (\\operatorname{sen} x + 1)^{-1/2} \\cos x \\, dx = \\frac{(\\operatorname{sen} x + 1)^{1/2}}{1/2} + k",
+                solution: "2\\sqrt{\\operatorname{sen} x + 1} + k"
+            },
+            {
+                id: 23,
+                category: "Trigonométricas",
+                keywords: "sen 2x cos 2x angulo doble",
+                statement: "\\int \\frac{\\operatorname{sen} 2x}{(1 + \\cos 2x)^2} \\, dx",
+                procedure: "-\\frac{1}{2}\\int (1 + \\cos 2x)^{-2}(-2\\operatorname{sen} 2x) \\, dx = -\\frac{1}{2}\\frac{(1 + \\cos 2x)^{-1}}{-1} + k",
+                solution: "\\frac{1}{2(1 + \\cos 2x)} + k"
+            },
+            {
+                id: 24,
+                category: "Trigonométricas",
+                keywords: "sen 2x raiz seno cuadrado",
+                statement: "\\int \\frac{\\operatorname{sen} 2x}{\\sqrt{1 + \\operatorname{sen}^2 x}} \\, dx",
+                procedure: "\\int (1 + \\operatorname{sen}^2 x)^{-1/2} (2\\operatorname{sen} x \\cos x) \\, dx = \\frac{(1 + \\operatorname{sen}^2 x)^{1/2}}{1/2} + k",
+                solution: "2\\sqrt{1 + \\operatorname{sen}^2 x} + k"
+            },
+            {
+                id: 25,
+                category: "Trigonométricas",
+                keywords: "raiz tangente tg coseno",
+                statement: "\\int \\frac{\\sqrt{\\operatorname{tg} x + 1}}{\\cos^2 x} \\, dx",
+                procedure: "\\int (\\operatorname{tg} x + 1)^{1/2} \\frac{1}{\\cos^2 x} \\, dx = \\frac{(\\operatorname{tg} x + 1)^{3/2}}{3/2} + k",
+                solution: "\\frac{2}{3}\\sqrt{(\\operatorname{tg} x + 1)^3} + k"
+            },
+            {
+                id: 26,
+                category: "Trigonométricas",
+                keywords: "cos 2x sen 2x potencia",
+                statement: "\\int \\frac{\\cos 2x}{(2 + 3\\operatorname{sen} 2x)^3} \\, dx",
+                procedure: "\\frac{1}{6}\\int (2 + 3\\operatorname{sen} 2x)^{-3}(6\\cos 2x) \\, dx = \\frac{1}{6}\\frac{(2 + 3\\operatorname{sen} 2x)^{-2}}{-2} + k",
+                solution: "-\\frac{1}{12(2 + 3\\operatorname{sen} 2x)^2} + k"
+            },
+            {
+                id: 27,
+                category: "Trigonométricas",
+                keywords: "sen 3x cos 3x raiz cubica",
+                statement: "\\int \\frac{\\operatorname{sen} 3x}{\\sqrt[3]{\\cos^4 3x}} \\, dx",
+                procedure: "-\\frac{1}{3}\\int (\\cos 3x)^{-4/3}(-3\\operatorname{sen} 3x) \\, dx = -\\frac{1}{3}\\frac{(\\cos 3x)^{-1/3}}{-1/3} + k = (\\cos 3x)^{-1/3} + k",
+                solution: "\\frac{1}{\\sqrt[3]{\\cos 3x}} + k"
+            },
+            {
+                id: 28,
+                category: "Logarítmicas",
+                keywords: "ln cuadrado logaritmo",
+                statement: "\\int \\frac{\\ln^2 x}{x} \\, dx",
+                procedure: "\\int (\\ln x)^2 \\cdot \\frac{1}{x} \\, dx = \\frac{(\\ln x)^3}{3} + k",
+                solution: "\\frac{\\ln^3 x}{3} + k"
+            },
+            {
+                id: 29,
+                category: "Inversas",
+                keywords: "arcsen arcoseno raiz",
+                statement: "\\int \\frac{\\operatorname{arcsen} x}{\\sqrt{1 - x^2}} \\, dx",
+                procedure: "\\int \\operatorname{arcsen} x \\cdot \\frac{1}{\\sqrt{1 - x^2}} \\, dx = \\frac{(\\operatorname{arcsen} x)^2}{2} + k",
+                solution: "\\frac{\\operatorname{arcsen}^2 x}{2} + k"
+            },
+            {
+                id: 30,
+                category: "Inversas",
+                keywords: "arccos arcocoseno raiz",
+                statement: "\\int \\frac{\\arccos^2 x}{\\sqrt{1 - x^2}} \\, dx",
+                procedure: "-\\int (\\arccos x)^2 \\cdot \\left(-\\frac{1}{\\sqrt{1 - x^2}}\\right) dx = -\\frac{(\\arccos x)^3}{3} + k",
+                solution: "-\\frac{\\arccos^3 x}{3} + k"
+            },
+            {
+                id: 31,
+                category: "Inversas",
+                keywords: "arctg arcotangente",
+                statement: "\\int \\frac{\\operatorname{arctg} x}{1 + x^2} \\, dx",
+                procedure: "\\int \\operatorname{arctg} x \\cdot \\frac{1}{1 + x^2} \\, dx = \\frac{(\\operatorname{arctg} x)^2}{2} + k",
+                solution: "\\frac{\\operatorname{arctg}^2 x}{2} + k"
+            },
+            {
+                id: 32,
+                category: "Inversas",
+                keywords: "arccotg arcocotangente",
+                statement: "\\int \\frac{\\operatorname{arccotg} x}{1 + x^2} \\, dx",
+                procedure: "-\\int \\operatorname{arccotg} x \\cdot \\left(-\\frac{1}{1 + x^2}\\right) dx = -\\frac{(\\operatorname{arccotg} x)^2}{2} + k",
+                solution: "-\\frac{\\operatorname{arccotg}^2 x}{2} + k"
+            },
+            {
+                id: 33,
+                category: "Logarítmicas",
+                keywords: "cociente logaritmo neperiano",
+                statement: "\\int \\frac{x}{x^2 + 1} \\, dx",
+                procedure: "\\frac{1}{2}\\int \\frac{2x}{x^2 + 1} \\, dx = \\frac{1}{2}\\ln|x^2 + 1| + k",
+                solution: "\\frac{1}{2}\\ln(x^2 + 1) + k"
+            },
+            {
+                id: 34,
+                category: "Logarítmicas",
+                keywords: "cociente lineal logaritmo",
+                statement: "\\int \\frac{dx}{1 - x}",
+                procedure: "-\\int \\frac{-1}{1 - x} \\, dx = -\\ln|1 - x| + k",
+                solution: "-\\ln|1 - x| + k"
+            },
+            {
+                id: 35,
+                category: "Logarítmicas",
+                keywords: "cociente lineal logaritmo",
+                statement: "\\int \\frac{dx}{3x - 7}",
+                procedure: "\\frac{1}{3}\\int \\frac{3}{3x - 7} \\, dx = \\frac{1}{3}\\ln|3x - 7| + k",
+                solution: "\\frac{1}{3}\\ln|3x - 7| + k"
+            },
+            {
+                id: 36,
+                category: "Logarítmicas",
+                keywords: "cociente lineal logaritmo",
+                statement: "\\int \\frac{dx}{5 - 2x}",
+                procedure: "-\\frac{1}{2}\\int \\frac{-2}{5 - 2x} \\, dx = -\\frac{1}{2}\\ln|5 - 2x| + k",
+                solution: "-\\frac{1}{2}\\ln|5 - 2x| + k"
+            },
+            {
+                id: 37,
+                category: "Logarítmicas",
+                keywords: "polinomio segundo grado logaritmo",
+                statement: "\\int \\frac{x + 1}{x^2 + 2x + 3} \\, dx",
+                procedure: "\\frac{1}{2}\\int \\frac{2(x + 1)}{x^2 + 2x + 3} \\, dx = \\frac{1}{2}\\int \\frac{2x + 2}{x^2 + 2x + 3} \\, dx = \\frac{1}{2}\\ln|x^2 + 2x + 3| + k",
+                solution: "\\frac{1}{2}\\ln(x^2 + 2x + 3) + k"
+            },
+            {
+                id: 38,
+                category: "Logarítmicas",
+                keywords: "ln logaritmo doble",
+                statement: "\\int \\frac{dx}{x \\ln x}",
+                procedure: "\\int \\frac{1/x}{\\ln x} \\, dx = \\ln|\\ln x| + k",
+                solution: "\\ln|\\ln x| + k"
+            },
+            {
+                id: 39,
+                category: "Trigonométricas",
+                keywords: "tg tangente logaritmo coseno",
+                statement: "\\int \\operatorname{tg} x \\, dx",
+                procedure: "\\int \\frac{\\operatorname{sen} x}{\\cos x} \\, dx = -\\int \\frac{-\\operatorname{sen} x}{\\cos x} \\, dx = -\\ln|\\cos x| + k",
+                solution: "-\\ln|\\cos x| + k"
+            },
+            {
+                id: 40,
+                category: "Trigonométricas",
+                keywords: "tg 2x tangente",
+                statement: "\\int \\operatorname{tg} 2x \\, dx",
+                procedure: "\\int \\frac{\\operatorname{sen} 2x}{\\cos 2x} \\, dx = -\\frac{1}{2}\\int \\frac{-2\\operatorname{sen} 2x}{\\cos 2x} \\, dx = -\\frac{1}{2}\\ln|\\cos 2x| + k",
+                solution: "-\\frac{1}{2}\\ln|\\cos 2x| + k"
+            },
+            {
+                id: 41,
+                category: "Trigonométricas",
+                keywords: "cotg cotangente seno",
+                statement: "\\int \\operatorname{cotg} x \\, dx",
+                procedure: "\\int \\frac{\\cos x}{\\operatorname{sen} x} \\, dx = \\ln|\\operatorname{sen} x| + k",
+                solution: "\\ln|\\operatorname{sen} x| + k"
+            },
+            {
+                id: 42,
+                category: "Trigonométricas",
+                keywords: "cotg cotangente compuesta",
+                statement: "\\int \\operatorname{cotg}(5x - 7) \\, dx",
+                procedure: "\\int \\frac{\\cos(5x - 7)}{\\operatorname{sen}(5x - 7)} \\, dx = \\frac{1}{5}\\int \\frac{5\\cos(5x - 7)}{\\operatorname{sen}(5x - 7)} \\, dx = \\frac{1}{5}\\ln|\\operatorname{sen}(5x - 7)| + k",
+                solution: "\\frac{1}{5}\\ln|\\operatorname{sen}(5x - 7)| + k"
+            },
+            {
+                id: 43,
+                category: "Trigonométricas",
+                keywords: "cotg 3x tg 3x inversa",
+                statement: "\\int \\frac{dx}{\\operatorname{cotg} 3x}",
+                procedure: "\\int \\operatorname{tg} 3x \\, dx = \\int \\frac{\\operatorname{sen} 3x}{\\cos 3x} \\, dx = -\\frac{1}{3}\\int \\frac{-3\\operatorname{sen} 3x}{\\cos 3x} \\, dx = -\\frac{1}{3}\\ln|\\cos 3x| + k",
+                solution: "-\\frac{1}{3}\\ln|\\cos 3x| + k"
+            },
+            {
+                id: 44,
+                category: "Trigonométricas",
+                keywords: "cotg fraccion x/3",
+                statement: "\\int \\operatorname{cotg} \\frac{x}{3} \\, dx",
+                procedure: "\\int \\frac{\\cos(x/3)}{\\operatorname{sen}(x/3)} \\, dx = 3\\int \\frac{\\frac{1}{3}\\cos(x/3)}{\\operatorname{sen}(x/3)} \\, dx = 3\\ln\\left|\\operatorname{sen}\\frac{x}{3}\\right| + k",
+                solution: "3\\ln\\left|\\operatorname{sen}\\frac{x}{3}\\right| + k"
+            },
+            {
+                id: 45,
+                category: "Trigonométricas",
+                keywords: "exponencial e^x cotg cotangente",
+                statement: "\\int e^x \\operatorname{cotg}(e^x) \\, dx",
+                procedure: "\\int \\frac{e^x \\cos(e^x)}{\\operatorname{sen}(e^x)} \\, dx = \\ln|\\operatorname{sen}(e^x)| + k",
+                solution: "\\ln|\\operatorname{sen}(e^x)| + k"
+            },
+            {
+                id: 46,
+                category: "Trigonométricas",
+                keywords: "tg 4x cotg resta",
+                statement: "\\int \\left(\\operatorname{tg} 4x - \\operatorname{cotg}\\frac{x}{4}\\right) dx",
+                procedure: "\\int \\frac{\\operatorname{sen} 4x}{\\cos 4x} \\, dx - \\int \\frac{\\cos(x/4)}{\\operatorname{sen}(x/4)} \\, dx = -\\frac{1}{4}\\int \\frac{-4\\operatorname{sen} 4x}{\\cos 4x} \\, dx - 4\\int \\frac{\\frac{1}{4}\\cos(x/4)}{\\operatorname{sen}(x/4)} \\, dx",
+                solution: "-\\frac{1}{4}\\ln|\\cos 4x| - 4\\ln\\left|\\operatorname{sen}\\frac{x}{4}\\right| + k"
+            },
+            {
+                id: 47,
+                category: "Logarítmicas",
+                keywords: "cos seno logaritmo",
+                statement: "\\int \\frac{\\cos x}{2\\operatorname{sen} x + 3} \\, dx",
+                procedure: "\\frac{1}{2}\\int \\frac{2\\cos x}{2\\operatorname{sen} x + 3} \\, dx = \\frac{1}{2}\\ln|2\\operatorname{sen} x + 3| + k",
+                solution: "\\frac{1}{2}\\ln|2\\operatorname{sen} x + 3| + k"
+            },
+            {
+                id: 48,
+                category: "Inversas",
+                keywords: "arctg logaritmo neperiano",
+                statement: "\\int \\frac{dx}{(1 + x^2)\\operatorname{arctg} x}",
+                procedure: "\\int \\frac{\\frac{1}{1 + x^2}}{\\operatorname{arctg} x} \\, dx = \\ln|\\operatorname{arctg} x| + k",
+                solution: "\\ln|\\operatorname{arctg} x| + k"
+            },
+            {
+                id: 49,
+                category: "Logarítmicas",
+                keywords: "tg tangente logaritmo coseno",
+                statement: "\\int \\frac{dx}{\\cos^2 x (3\\operatorname{tg} x + 1)}",
+                procedure: "\\int \\frac{\\frac{1}{\\cos^2 x}}{3\\operatorname{tg} x + 1} \\, dx = \\frac{1}{3}\\int \\frac{\\frac{3}{\\cos^2 x}}{3\\operatorname{tg} x + 1} \\, dx = \\frac{1}{3}\\ln|3\\operatorname{tg} x + 1| + k",
+                solution: "\\frac{1}{3}\\ln|3\\operatorname{tg} x + 1| + k"
+            },
+            {
+                id: 50,
+                category: "Inversas",
+                keywords: "arcsen logaritmo neperiano",
+                statement: "\\int \\frac{dx}{\\sqrt{1 - x^2}\\operatorname{arcsen} x}",
+                procedure: "\\int \\frac{\\frac{1}{\\sqrt{1 - x^2}}}{\\operatorname{arcsen} x} \\, dx = \\ln|\\operatorname{arcsen} x| + k",
+                solution: "\\ln|\\operatorname{arcsen} x| + k"
+            },
+            {
+                id: 51,
+                category: "Logarítmicas",
+                keywords: "cos 2x sen 2x logaritmo",
+                statement: "\\int \\frac{\\cos 2x}{2 + 3\\operatorname{sen} 2x} \\, dx",
+                procedure: "\\frac{1}{6}\\int \\frac{6\\cos 2x}{2 + 3\\operatorname{sen} 2x} \\, dx = \\frac{1}{6}\\ln|2 + 3\\operatorname{sen} 2x| + k",
+                solution: "\\frac{1}{6}\\ln|2 + 3\\operatorname{sen} 2x| + k"
+            },
+            {
+                id: 52,
+                category: "Exponenciales",
+                keywords: "exponencial e^2x numero e",
+                statement: "\\int e^{2x} \\, dx",
+                procedure: "\\frac{1}{2}\\int 2e^{2x} \\, dx = \\frac{1}{2}e^{2x} + k",
+                solution: "\\frac{1}{2}e^{2x} + k"
+            },
+            {
+                id: 53,
+                category: "Exponenciales",
+                keywords: "exponencial fraccion e^(x/2)",
+                statement: "\\int e^{x/2} \\, dx",
+                procedure: "2\\int \\frac{1}{2}e^{x/2} \\, dx = 2e^{x/2} + k",
+                solution: "2e^{x/2} + k"
+            },
+            {
+                id: 54,
+                category: "Exponenciales",
+                keywords: "exponencial seno coseno e^(sen x)",
+                statement: "\\int \\cos x \\cdot e^{\\operatorname{sen} x} \\, dx",
+                procedure: "\\text{Como } (\\operatorname{sen} x)' = \\cos x \\implies \\int \\cos x \\cdot e^{\\operatorname{sen} x} \\, dx = e^{\\operatorname{sen} x} + k",
+                solution: "e^{\\operatorname{sen} x} + k"
+            },
+            {
+                id: 55,
+                category: "Exponenciales",
+                keywords: "exponencial base a a^(x^2)",
+                statement: "\\int x \\cdot a^{x^2} \\, dx",
+                procedure: "\\frac{1}{2\\ln a}\\int (2x \\ln a) a^{x^2} \\, dx = \\frac{1}{2\\ln a} a^{x^2} + k",
+                solution: "\\frac{a^{x^2}}{2\\ln a} + k"
+            },
+            {
+                id: 56,
+                category: "Exponenciales",
+                keywords: "exponencial parametro a e^(x/a)",
+                statement: "\\int e^{x/a} \\, dx",
+                procedure: "a\\int \\frac{1}{a}e^{x/a} \\, dx = a e^{x/a} + k",
+                solution: "a e^{x/a} + k"
+            },
+            {
+                id: 57,
+                category: "Exponenciales",
+                keywords: "exponencial potencia de potencia",
+                statement: "\\int (e^{2x})^2 \\, dx",
+                procedure: "\\int e^{4x} \\, dx = \\frac{1}{4}\\int 4e^{4x} \\, dx = \\frac{1}{4}e^{4x} + k",
+                solution: "\\frac{1}{4}e^{4x} + k"
+            },
+            {
+                id: 58,
+                category: "Exponenciales",
+                keywords: "exponencial exponente negativo e^(-3x)",
+                statement: "\\int e^{-3x} \\, dx",
+                procedure: "-\\frac{1}{3}\\int (-3)e^{-3x} \\, dx = -\\frac{1}{3}e^{-3x} + k",
+                solution: "-\\frac{1}{3}e^{-3x} + k"
+            },
+            {
+                id: 59,
+                category: "Exponenciales",
+                keywords: "exponencial producto 5^x e^x",
+                statement: "\\int 5^x e^x \\, dx",
+                procedure: "\\int (5e)^x \\, dx = \\frac{1}{\\ln(5e)}\\int \\ln(5e)(5e)^x \\, dx = \\frac{(5e)^x}{\\ln 5 + \\ln e} + k",
+                solution: "\\frac{5^x e^x}{\\ln 5 + 1} + k"
+            },
+            {
+                id: 60,
+                category: "Exponenciales",
+                keywords: "exponencial cociente potencia (e^x/a^x)^5",
+                statement: "\\int \\left(\\frac{e^x}{a^x}\\right)^5 dx",
+                procedure: "\\int \\left(\\frac{e}{a}\\right)^{5x} dx = \\frac{1}{5\\ln(e/a)} \\left(\\frac{e}{a}\\right)^{5x} + k",
+                solution: "\\frac{1}{5\\ln(e/a)}\\left(\\frac{e}{a}\\right)^{5x} + k"
+            }
+        ];
+
+        // Configuración de categorías y colores de insignias
+        const CATEGORIES = [
+            { name: "Todas", badge: "bg-slate-100 text-slate-700 border-slate-200" },
+            { name: "Polinómicas/Potenciales", badge: "bg-blue-50 text-blue-700 border-blue-200" },
+            { name: "Logarítmicas", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+            { name: "Trigonométricas", badge: "bg-purple-50 text-purple-700 border-purple-200" },
+            { name: "Exponenciales", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+            { name: "Inversas", badge: "bg-cyan-50 text-cyan-700 border-cyan-200" }
+        ];
+
+        // Estado de la aplicación
+        let state = {
+            selectedCategory: "Todas",
+            searchQuery: "",
+            openProcedures: new Set(),
+            openSolutions: new Set(),
+            practicedIds: new Set()
+        };
+
+        // Cargar progreso guardado si existe
+        try {
+            const saved = localStorage.getItem('ies_alfonso_x_integrales_practiced');
+            if (saved) {
+                state.practicedIds = new Set(JSON.parse(saved));
+            }
+        } catch (e) {
+            // Ignorar errores de almacenamiento local
+        }
+
+        function savePracticedState() {
+            try {
+                localStorage.setItem('ies_alfonso_x_integrales_practiced', JSON.stringify([...state.practicedIds]));
+            } catch (e) {
+                // Ignorar
+            }
+            updatePracticedCounter();
+        }
+
+        function updatePracticedCounter() {
+            const count = state.practicedIds.size;
+            document.getElementById('completed-count').textContent = count;
+            document.getElementById('completed-text').textContent = count;
+        }
+
+        function getCategoryBadgeStyle(catName) {
+            const found = CATEGORIES.find(c => c.name === catName);
+            return found ? found.badge : "bg-slate-100 text-slate-700 border-slate-200";
+        }
+
+        // Renderizar botones de filtro de categorías
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const count = cat.name === "Todas" 
+                    ? EXERCISES.length 
+                    : EXERCISES.filter(ex => ex.category === cat.name).length;
+
+                const isActive = state.selectedCategory === cat.name;
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+                    isActive 
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm' 
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`;
+                btn.innerHTML = `${cat.name} <span class="ml-1 opacity-75">(${count})</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedCategory = cat.name;
+                    renderCategoryFilters();
+                    renderExercises();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Filtrar ejercicios según categoría y texto buscado
+        function getFilteredExercises() {
+            const q = state.searchQuery.trim().toLowerCase();
+            return EXERCISES.filter(ex => {
+                const matchesCategory = state.selectedCategory === "Todas" || ex.category === state.selectedCategory;
+                if (!matchesCategory) return false;
+                if (!q) return true;
+
+                const idStr = String(ex.id);
+                const searchableText = `${idStr} ejercicio ${idStr} ${ex.category.toLowerCase()} ${ex.keywords.toLowerCase()} ${ex.statement.toLowerCase()}`;
+                return searchableText.includes(q);
+            });
+        }
+
+        // Renderizar expresión KaTeX de forma segura
+        function renderMath(element, latexString, displayMode = true) {
+            if (window.katex) {
+                try {
+                    window.katex.render(latexString, element, {
+                        displayMode: displayMode,
+                        throwOnError: false,
+                        strict: false
+                    });
+                } catch (err) {
+                    element.textContent = latexString;
+                }
+            } else {
+                element.textContent = latexString;
+            }
+        }
+
+        // Renderizar las tarjetas de ejercicios
+        function renderExercises() {
+            const grid = document.getElementById('exercises-grid');
+            const emptyState = document.getElementById('empty-state');
+            const counter = document.getElementById('results-counter');
+            
+            const filtered = getFilteredExercises();
+            counter.textContent = `Mostrando ${filtered.length} de ${EXERCISES.length} ejercicios`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = '';
+
+            filtered.forEach(ex => {
+                const isProcOpen = state.openProcedures.has(ex.id);
+                const isSolOpen = state.openSolutions.has(ex.id);
+                const isPracticed = state.practicedIds.has(ex.id);
+
+                const card = document.createElement('article');
+                card.className = `bg-white rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden ${
+                    isPracticed 
+                        ? 'border-emerald-300/80 shadow-sm ring-1 ring-emerald-500/10' 
+                        : 'border-slate-200/90 shadow-sm hover:shadow-md hover:border-slate-300'
+                }`;
+
+                // Cabecera de la tarjeta
+                const headerHTML = `
+                    <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white font-bold text-sm shadow-xs">
+                                ${ex.id}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium border ${getCategoryBadgeStyle(ex.category)}">
+                                ${ex.category}
+                            </span>
+                        </div>
+
+                        <button 
+                            type="button" 
+                            data-action="toggle-practiced" 
+                            data-id="${ex.id}"
+                            title="${isPracticed ? 'Marcar como pendiente' : 'Marcar como practicado'}"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                                isPracticed 
+                                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' 
+                                    : 'bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700'
+                            }"
+                        >
+                            <svg class="w-3.5 h-3.5 ${isPracticed ? 'text-emerald-600' : 'text-slate-400'}" fill="${isPracticed ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>${isPracticed ? 'Hecho' : 'Marcar'}</span>
+                        </button>
+                    </div>
+                `;
+
+                // Zona del Enunciado
+                const statementHTML = `
+                    <div class="px-5 py-6 flex-1 flex flex-col justify-center">
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Enunciado a resolver
+                        </div>
+                        <div class="bg-slate-50/80 border border-slate-200/70 rounded-xl px-4 py-4 text-center text-slate-900 text-lg sm:text-xl overflow-x-auto" id="stmt-${ex.id}">
+                        </div>
+                    </div>
+                `;
+
+                // Botones de acción (Procedimiento y Resultado)
+                const buttonsHTML = `
+                    <div class="px-5 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button 
+                            type="button"
+                            data-action="toggle-proc"
+                            data-id="${ex.id}"
+                            class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border transition active:scale-[0.99] ${
+                                isProcOpen
+                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                    : 'bg-indigo-50/80 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                            }"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <span>${isProcOpen ? 'Ocultar procedimiento' : 'Ver procedimiento'}</span>
+                        </button>
+
+                        <button 
+                            type="button"
+                            data-action="toggle-sol"
+                            data-id="${ex.id}"
+                            class="w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border transition active:scale-[0.99] ${
+                                isSolOpen
+                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                    : 'bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                            }"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>${isSolOpen ? 'Ocultar resultado' : 'Ver resultado'}</span>
+                        </button>
+                    </div>
+                `;
+
+                // Paneles desplegables de Procedimiento y Resultado
+                const panelsHTML = `
+                    <div class="px-5 pb-5 space-y-3 ${(!isProcOpen && !isSolOpen) ? 'hidden' : ''}">
+                        <!-- Panel Procedimiento -->
+                        <div class="${isProcOpen ? 'block' : 'hidden'} rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-4 panel-transition">
+                            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-800 mb-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                <span>Procedimiento paso a paso</span>
+                            </div>
+                            <div class="text-slate-800 text-sm sm:text-base overflow-x-auto" id="proc-${ex.id}"></div>
+                        </div>
+
+                        <!-- Panel Resultado -->
+                        <div class="${isSolOpen ? 'block' : 'hidden'} rounded-xl bg-emerald-50/80 border border-emerald-200/90 p-4 panel-transition">
+                            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span>Resultado final</span>
+                            </div>
+                            <div class="text-emerald-950 font-medium text-base sm:text-lg overflow-x-auto" id="sol-${ex.id}"></div>
+                        </div>
+                    </div>
+                `;
+
+                card.innerHTML = headerHTML + statementHTML + buttonsHTML + panelsHTML;
+                grid.appendChild(card);
+
+                // Renderizar fórmulas KaTeX
+                renderMath(card.querySelector(`#stmt-${ex.id}`), ex.statement, true);
+                if (isProcOpen) {
+                    renderMath(card.querySelector(`#proc-${ex.id}`), ex.procedure, true);
+                }
+                if (isSolOpen) {
+                    renderMath(card.querySelector(`#sol-${ex.id}`), ex.solution, true);
+                }
+            });
+        }
+
+        // Delegación de eventos en el grid de tarjetas
+        document.getElementById('exercises-grid').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+
+            const action = btn.getAttribute('data-action');
+            const id = Number(btn.getAttribute('data-id'));
+
+            if (action === 'toggle-proc') {
+                if (state.openProcedures.has(id)) {
+                    state.openProcedures.delete(id);
+                } else {
+                    state.openProcedures.add(id);
+                }
+                renderExercises();
+            } else if (action === 'toggle-sol') {
+                if (state.openSolutions.has(id)) {
+                    state.openSolutions.delete(id);
+                } else {
+                    state.openSolutions.add(id);
+                }
+                renderExercises();
+            } else if (action === 'toggle-practiced') {
+                if (state.practicedIds.has(id)) {
+                    state.practicedIds.delete(id);
+                } else {
+                    state.practicedIds.add(id);
+                }
+                savePracticedState();
+                renderExercises();
+            }
+        });
+
+        // Eventos de búsqueda
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+
+        searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            if (state.searchQuery.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderExercises();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            state.searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderExercises();
+            searchInput.focus();
+        });
+
+        document.getElementById('reset-filters-btn').addEventListener('click', () => {
+            state.selectedCategory = 'Todas';
+            state.searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCategoryFilters();
+            renderExercises();
+        });
+
+        // Botones globales
+        document.getElementById('btn-show-all-proc').addEventListener('click', () => {
+            const filtered = getFilteredExercises();
+            filtered.forEach(ex => state.openProcedures.add(ex.id));
+            renderExercises();
+        });
+
+        document.getElementById('btn-show-all-sol').addEventListener('click', () => {
+            const filtered = getFilteredExercises();
+            filtered.forEach(ex => state.openSolutions.add(ex.id));
+            renderExercises();
+        });
+
+        document.getElementById('btn-hide-all').addEventListener('click', () => {
+            state.openProcedures.clear();
+            state.openSolutions.clear();
+            renderExercises();
+        });
+
+        // Inicialización cuando KaTeX y el DOM estén listos
+        function initApp() {
+            updatePracticedCounter();
+            renderCategoryFilters();
+            renderExercises();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                // Esperar brevemente si KaTeX tiene defer
+                if (window.katex) {
+                    initApp();
+                } else {
+                    window.addEventListener('load', initApp);
+                }
+            });
+        } else {
+            if (window.katex) {
+                initApp();
+            } else {
+                window.addEventListener('load', initApp);
+            }
+        }
+    </script>
+</body>
+</html>
